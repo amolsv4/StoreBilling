@@ -1,7 +1,143 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   Theme: white + orange.
+   1) --app-* are the application's own design tokens (colours, radii, shadows, layout sizes).
+   2) --mat-sys-* re-skins Angular Material. The prebuilt azure-blue theme only defines these system
+      tokens on <html> (components read them via var(--mat-sys-*)), so redefining them here - this file
+      loads after the prebuilt CSS - recolours every Material control without touching components.
+   Contrast notes: white on #EA580C is 3.6:1, so filled buttons use bold labels; orange *text* on white
+   uses --app-primary-text (#C2410C, 5.2:1). Status is never conveyed by colour alone (icon + text).
+   ========================================================================== */
+html {
+  --app-primary: #f97316;
+  --app-primary-strong: #ea580c;
+  --app-primary-text: #c2410c;
+  --app-primary-soft: #fff7ed;
+  --app-primary-soft-2: #ffedd5;
+  --app-primary-border: #fed7aa;
+
+  --app-bg: #f8fafc;
+  --app-card: #ffffff;
+  --app-text: #1e293b;
+  --app-text-muted: #64748b;
+  --app-border: #e2e8f0;
+  --app-border-strong: #cbd5e1;
+
+  --app-success: #16a34a;
+  --app-success-text: #15803d;
+  --app-success-soft: #f0fdf4;
+  --app-warning: #d97706;
+  --app-warning-text: #b45309;
+  --app-warning-soft: #fffbeb;
+  --app-danger: #dc2626;
+  --app-danger-text: #b91c1c;
+  --app-danger-soft: #fef2f2;
+  --app-info: #0284c7;
+  --app-info-soft: #f0f9ff;
+
+  --app-radius-sm: 8px;
+  --app-radius: 12px;
+  --app-radius-lg: 16px;
+  --app-shadow-card: 0 1px 2px rgb(15 23 42 / 4%), 0 1px 3px rgb(15 23 42 / 6%);
+  --app-shadow-hover: 0 8px 24px rgb(15 23 42 / 8%);
+  --app-gradient-primary: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+
+  /* Data-viz palette: categorical slots in fixed order (validated with the dataviz validator against a
+     white surface: adjacent CVD dE 17.6, normal-vision 24.0). Orange/aqua/magenta are under 3:1 on white,
+     so every chart also ships a table view, a legend and tooltips. */
+  --viz-1: #f97316;
+  --viz-2: #2a78d6;
+  --viz-3: #1baf7a;
+  --viz-4: #6250d6;
+  --viz-5: #e87ba4;
+  --viz-6: #008300;
+  --viz-other: #94a3b8;     /* folded tail / de-emphasised context series */
+  --viz-grid: #e2e8f0;      /* hairline gridlines */
+  --viz-axis: #cbd5e1;      /* baseline */
+  --viz-ink: #1e293b;       /* values */
+  --viz-ink-2: #64748b;     /* labels, axis text, legend text */
+
+  --app-sidebar-width: 260px;
+  --app-sidebar-width-collapsed: 72px;
+  --app-header-height: 64px;
+
+  /* Angular Material (M3 system tokens) */
+  --mat-sys-primary: #ea580c;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #ffedd5;
+  --mat-sys-on-primary-container: #7c2d12;
+  --mat-sys-primary-fixed: #ffedd5;
+  --mat-sys-primary-fixed-dim: #fdba74;
+  --mat-sys-on-primary-fixed: #431407;
+  --mat-sys-on-primary-fixed-variant: #9a3412;
+  --mat-sys-inverse-primary: #fdba74;
+  --mat-sys-surface-tint: #ea580c;
+  --mat-sys-secondary: #64748b;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-secondary-container: #fff7ed;
+  --mat-sys-on-secondary-container: #9a3412;
+  --mat-sys-background: #f8fafc;
+  --mat-sys-on-background: #1e293b;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-on-surface: #1e293b;
+  --mat-sys-on-surface-variant: #64748b;
+  --mat-sys-surface-variant: #f1f5f9;
+  --mat-sys-surface-dim: #e2e8f0;
+  --mat-sys-surface-bright: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #ffffff;
+  --mat-sys-surface-container: #ffffff;
+  --mat-sys-surface-container-high: #ffffff;
+  --mat-sys-surface-container-highest: #f1f5f9;
+  --mat-sys-outline: #94a3b8;
+  --mat-sys-outline-variant: #e2e8f0;
+  --mat-sys-error: #dc2626;
+  --mat-sys-error-container: #fee2e2;
+  --mat-sys-on-error-container: #7f1d1d;
+}
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+/* Visible keyboard focus everywhere (Material draws its own ring on some controls; this covers the rest). */
+:focus-visible {
+  outline: 2px solid var(--app-primary-strong);
+  outline-offset: 2px;
+}
+
+/* Visually hidden but available to assistive technology. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Gentle fade for whatever the router mounts next to <router-outlet>. */
+router-outlet + * {
+  animation: app-fade-in 0.2s ease-out;
+}
+
+@keyframes app-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Honour the OS "reduce motion" setting: no transitions/animations, instant scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 
 /* Shared layout helpers reused across the admin create/edit dialogs (Organization, Store, Terminal,
    User, Role, Configuration) so each dialog form doesn't need to redeclare the same grid/toggle CSS. */

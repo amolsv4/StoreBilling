@@ -51,6 +51,28 @@ public class AuditService {
         record("app_user", null, AuditAction.LOGIN_FAILURE, username, reason, ipAddress);
     }
 
+    /**
+     * Uses the existing UPDATE action: audit_log.action is limited by a CHECK constraint to six values,
+     * so a dedicated PASSWORD_RESET value would need a schema migration. Never put a password or hash in details.
+     */
+    public void recordPasswordReset(Long targetUserId, String performedByUsername, String ipAddress) {
+        record("app_user", targetUserId, AuditAction.UPDATE, performedByUsername,
+                "Password reset by an administrator.", ipAddress);
+    }
+
+    public void recordPasswordChange(Long userId, String username, String ipAddress) {
+        record("app_user", userId, AuditAction.UPDATE, username, "Password changed by the user.", ipAddress);
+    }
+
+    /**
+     * A self-service change whose current password was wrong is a failed credential check, so it is
+     * recorded as LOGIN_FAILURE (the only failure value the CHECK constraint allows) with distinct details.
+     */
+    public void recordPasswordChangeRefused(Long userId, String username, String ipAddress) {
+        record("app_user", userId, AuditAction.LOGIN_FAILURE, username,
+                "Password change refused: the current password was wrong.", ipAddress);
+    }
+
     public void recordLogout(String username, String ipAddress) {
         record("app_user", null, AuditAction.LOGOUT, username, "Logout.", ipAddress);
     }

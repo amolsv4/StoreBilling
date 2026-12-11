@@ -17,6 +17,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.Set;
 
@@ -60,6 +63,38 @@ class StoreServiceTest {
 
         verify(storeRepository, never()).save(any());
         verify(organizationRepository, never()).findById(any());
+    }
+
+
+    @Test
+    void listWithANullFilterIsUnrestricted() {
+        Pageable pageable = PageRequest.of(0, 10);
+        when(storeRepository.findAll(pageable)).thenReturn(Page.empty(pageable));
+
+        assertThat(storeService.list(null, pageable)).isEmpty();
+
+        verify(storeRepository).findAll(pageable);
+    }
+
+    @Test
+    void listWithAnEmptyFilterReturnsNoRowsAndNeverQueriesTheWholeTable() {
+        Pageable pageable = PageRequest.of(0, 10);
+
+        assertThat(storeService.list(Set.of(), pageable)).isEmpty();
+
+        verify(storeRepository, never()).findAll(any(Pageable.class));
+        verify(storeRepository, never()).findAllByIdIn(any(), any());
+    }
+
+    @Test
+    void listWithAStoreFilterOnlyQueriesThoseStores() {
+        Pageable pageable = PageRequest.of(0, 10);
+        when(storeRepository.findAllByIdIn(Set.of(5L), pageable)).thenReturn(Page.empty(pageable));
+
+        assertThat(storeService.list(Set.of(5L), pageable)).isEmpty();
+
+        verify(storeRepository).findAllByIdIn(Set.of(5L), pageable);
+        verify(storeRepository, never()).findAll(any(Pageable.class));
     }
 
     @Test

@@ -47,6 +47,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -169,8 +170,8 @@ public class SaleServiceImpl implements SaleService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<SaleResponse> list(SaleStatus status, Long storeId, Long terminalId, Pageable pageable) {
-        Page<Sale> page = saleRepository.findAll(SaleSpecifications.filter(status, storeId, terminalId), pageable);
+    public Page<SaleResponse> list(SaleStatus status, Collection<Long> storeIds, Long terminalId, Pageable pageable) {
+        Page<Sale> page = saleRepository.findAll(SaleSpecifications.filter(status, storeIds, terminalId), pageable);
         return page.map(sale -> toResponseWithLines(sale, saleLineRepository.findAllBySaleId(sale.getId())));
     }
 

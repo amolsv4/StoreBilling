@@ -8,7 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RoleService } from '../../../core/services/role.service';
 import { Role } from '../../../core/models/role.model';
-import { PERMISSION_CODES } from '../../../core/constants/permission-codes';
+import { PermissionService } from '../../../core/services/permission.service';
+import { Permission } from '../../../core/models/permission.model';
 
 export interface RoleFormDialogData {
   mode: 'create' | 'edit';
@@ -31,6 +32,7 @@ export interface RoleFormDialogData {
 export class RoleFormDialogComponent {
   private readonly fb = inject(FormBuilder);
   private readonly roleService = inject(RoleService);
+  private readonly permissionService = inject(PermissionService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly dialogRef = inject(MatDialogRef<RoleFormDialogComponent, boolean>);
   // See note in organization-form-dialog.component.ts on why this is a field, not a ctor param property.
@@ -38,8 +40,8 @@ export class RoleFormDialogComponent {
 
   readonly submitting = signal(false);
   readonly isEdit = this.data.mode === 'edit';
-  /** See core/constants/permission-codes.ts for why this is a hardcoded catalog. */
-  readonly availablePermissionCodes = PERMISSION_CODES;
+  /** Loaded from `GET /permissions` so the editor can never drift from what the backend actually seeds. */
+  readonly availablePermissions = signal<Permission[]>([]);
 
   readonly form = this.fb.nonNullable.group({
     code: [{ value: this.data.role?.code ?? '', disabled: this.data.mode === 'edit' }, [Validators.required]],
@@ -47,6 +49,10 @@ export class RoleFormDialogComponent {
     description: [this.data.role?.description ?? ''],
     permissionCodes: [this.data.role?.permissions ?? ([] as string[])]
   });
+
+  constructor() {
+    this.permissionService.list().subscribe((permissions) => this.availablePermissions.set(permissions));
+  }
 
   submit(): void {
     if (this.form.invalid || this.submitting()) {

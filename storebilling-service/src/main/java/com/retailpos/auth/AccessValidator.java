@@ -21,21 +21,25 @@ public class AccessValidator {
         this.terminalRepository = terminalRepository;
     }
 
+    /**
+     * True when the principal is not limited to an assigned store set: either flagged
+     * all-store-access, or a SUPER_ADMIN/ADMIN (which {@link #hasStoreAccess} already lets through).
+     * List endpoints must use this - not just {@code isAllStoreAccess()} - to decide whether to
+     * apply a store filter, so the two checks can never disagree.
+     */
+    public boolean hasUnrestrictedStoreAccess(UserPrincipal principal) {
+        return principal == null || principal.isAllStoreAccess() || hasAdminBypass(principal);
+    }
+
     public boolean hasStoreAccess(UserPrincipal principal, Long storeId) {
-        if (storeId == null || principal == null) {
-            return true;
-        }
-        if (principal.isAllStoreAccess() || hasAdminBypass(principal)) {
+        if (storeId == null || hasUnrestrictedStoreAccess(principal)) {
             return true;
         }
         return principal.getStoreIds().contains(storeId);
     }
 
     public boolean hasTerminalAccess(UserPrincipal principal, Long terminalId) {
-        if (terminalId == null || principal == null) {
-            return true;
-        }
-        if (principal.isAllStoreAccess() || hasAdminBypass(principal)) {
+        if (terminalId == null || hasUnrestrictedStoreAccess(principal)) {
             return true;
         }
         Long storeId = terminalRepository.findById(terminalId)

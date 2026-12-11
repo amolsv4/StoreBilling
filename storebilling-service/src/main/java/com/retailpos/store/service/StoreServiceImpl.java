@@ -20,6 +20,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+
 @Service
 public class StoreServiceImpl implements StoreService {
 
@@ -91,8 +93,14 @@ public class StoreServiceImpl implements StoreService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<StoreResponse> list(Pageable pageable) {
-        return storeRepository.findAll(pageable).map(storeMapper::toResponse);
+    public Page<StoreResponse> list(Collection<Long> storeIds, Pageable pageable) {
+        if (storeIds == null) {
+            return storeRepository.findAll(pageable).map(storeMapper::toResponse);
+        }
+        if (storeIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        return storeRepository.findAllByIdIn(storeIds, pageable).map(storeMapper::toResponse);
     }
 
     private Store getEntity(Long id) {

@@ -3,6 +3,7 @@ package com.retailpos.terminal.controller;
 import com.retailpos.auth.AccessValidator;
 import com.retailpos.auth.userdetails.UserPrincipal;
 import com.retailpos.common.dto.ApiResponse;
+import com.retailpos.inventory.util.StoreScopeResolver;
 import com.retailpos.terminal.dto.CreateTerminalRequest;
 import com.retailpos.terminal.dto.TerminalResponse;
 import com.retailpos.terminal.dto.UpdateTerminalRequest;
@@ -43,11 +44,11 @@ public class TerminalController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('TERMINAL_VIEW')")
-    public ApiResponse<Page<TerminalResponse>> list(@RequestParam(required = false) Long storeId, Pageable pageable) {
-        if (storeId != null) {
-            return ApiResponse.success(terminalService.listByStore(storeId, pageable));
-        }
-        return ApiResponse.success(terminalService.list(pageable));
+    public ApiResponse<Page<TerminalResponse>> list(@RequestParam(required = false) Long storeId, Pageable pageable,
+                                                    @AuthenticationPrincipal UserPrincipal principal) {
+        // An explicit storeId must be one the caller may access; omitted = the caller's own stores.
+        return ApiResponse.success(
+                terminalService.list(StoreScopeResolver.resolve(principal, storeId, accessValidator), pageable));
     }
 
     @GetMapping("/{id}")

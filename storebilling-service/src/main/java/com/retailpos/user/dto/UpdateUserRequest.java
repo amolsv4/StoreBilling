@@ -7,9 +7,9 @@ import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Phase 1 simplification: no password-change field here. Rotating a user's own credentials is
- * left to a later phase (e.g. a dedicated /change-password endpoint); this endpoint only manages
- * profile/access/status fields.
+ * No password field here: an administrator sets one through {@code PUT /users/{id}/password}
+ * ({@link ResetPasswordRequest}); users change their own through {@code PUT /me/password}
+ * ({@code ChangePasswordRequest}). This endpoint only manages profile/access/status fields.
  */
 public record UpdateUserRequest(
         @NotBlank @Size(max = 100) String firstName,

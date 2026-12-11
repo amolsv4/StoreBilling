@@ -6,6 +6,8 @@ import com.retailpos.store.dto.UpdateStoreRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Collection;
+
 public interface StoreService {
 
     StoreResponse create(CreateStoreRequest request);
@@ -14,5 +16,6 @@ public interface StoreService {
 
     StoreResponse getById(Long id);
 
-    Page<StoreResponse> list(Pageable pageable);
+    /** @param storeIds {@code null} = unrestricted; an empty collection yields no rows. */
+    Page<StoreResponse> list(Collection<Long> storeIds, Pageable pageable);
 }

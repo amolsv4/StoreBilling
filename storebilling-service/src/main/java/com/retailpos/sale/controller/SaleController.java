@@ -3,6 +3,7 @@ package com.retailpos.sale.controller;
 import com.retailpos.auth.AccessValidator;
 import com.retailpos.auth.userdetails.UserPrincipal;
 import com.retailpos.common.dto.ApiResponse;
+import com.retailpos.inventory.util.StoreScopeResolver;
 import com.retailpos.sale.dto.AddSaleLineRequest;
 import com.retailpos.sale.dto.CompleteSaleResponse;
 import com.retailpos.sale.dto.CreateSaleRequest;
@@ -19,6 +20,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import java.util.Set;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -66,9 +69,10 @@ public class SaleController {
                                                  @RequestParam(required = false) Long terminalId,
                                                  Pageable pageable,
                                                  @AuthenticationPrincipal UserPrincipal principal) {
-        accessValidator.assertStoreAccess(principal, storeId);
+        // Omitting storeId must default to the caller's own stores, never to every store.
+        Set<Long> storeIdFilter = StoreScopeResolver.resolve(principal, storeId, accessValidator);
         accessValidator.assertTerminalAccess(principal, terminalId);
-        return ApiResponse.success(saleService.list(status, storeId, terminalId, pageable));
+        return ApiResponse.success(saleService.list(status, storeIdFilter, terminalId, pageable));
     }
 
     @GetMapping("/{id}")

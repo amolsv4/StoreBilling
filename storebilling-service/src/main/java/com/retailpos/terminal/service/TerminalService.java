@@ -6,6 +6,8 @@ import com.retailpos.terminal.dto.UpdateTerminalRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Collection;
+
 public interface TerminalService {
 
     TerminalResponse create(CreateTerminalRequest request);
@@ -14,7 +16,6 @@ public interface TerminalService {
 
     TerminalResponse getById(Long id);
 
-    Page<TerminalResponse> list(Pageable pageable);
-
-    Page<TerminalResponse> listByStore(Long storeId, Pageable pageable);
+    /** @param storeIds {@code null} = unrestricted; an empty collection yields no rows. */
+    Page<TerminalResponse> list(Collection<Long> storeIds, Pageable pageable);
 }

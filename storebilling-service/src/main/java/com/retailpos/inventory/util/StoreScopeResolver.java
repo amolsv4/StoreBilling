@@ -34,7 +34,7 @@ public final class StoreScopeResolver {
             accessValidator.assertStoreAccess(principal, requestedStoreId);
             return Set.of(requestedStoreId);
         }
-        if (principal == null || principal.isAllStoreAccess()) {
+        if (accessValidator.hasUnrestrictedStoreAccess(principal)) {
             return null;
         }
         return principal.getStoreIds();

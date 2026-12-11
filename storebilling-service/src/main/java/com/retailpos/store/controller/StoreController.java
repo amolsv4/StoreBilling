@@ -3,6 +3,7 @@ package com.retailpos.store.controller;
 import com.retailpos.auth.AccessValidator;
 import com.retailpos.auth.userdetails.UserPrincipal;
 import com.retailpos.common.dto.ApiResponse;
+import com.retailpos.inventory.util.StoreScopeResolver;
 import com.retailpos.store.dto.CreateStoreRequest;
 import com.retailpos.store.dto.StoreResponse;
 import com.retailpos.store.dto.UpdateStoreRequest;
@@ -42,8 +43,10 @@ public class StoreController {
 
     @GetMapping
     @PreAuthorize("hasAuthority('STORE_VIEW')")
-    public ApiResponse<Page<StoreResponse>> list(Pageable pageable) {
-        return ApiResponse.success(storeService.list(pageable));
+    public ApiResponse<Page<StoreResponse>> list(Pageable pageable, @AuthenticationPrincipal UserPrincipal principal) {
+        // Only the stores the caller may access - never the whole table.
+        return ApiResponse.success(
+                storeService.list(StoreScopeResolver.resolve(principal, null, accessValidator), pageable));
     }
 
     @GetMapping("/{id}")

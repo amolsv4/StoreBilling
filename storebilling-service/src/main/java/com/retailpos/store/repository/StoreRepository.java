@@ -5,6 +5,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 public interface StoreRepository extends JpaRepository<Store, Long> {
@@ -14,4 +15,6 @@ public interface StoreRepository extends JpaRepository<Store, Long> {
     boolean existsByCode(String code);
 
     Page<Store> findAllByOrganizationId(Long organizationId, Pageable pageable);
+
+    Page<Store> findAllByIdIn(Collection<Long> ids, Pageable pageable);
 }

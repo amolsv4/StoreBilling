@@ -2,11 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { AuthService } from '../../../core/services/auth.service';
 import { UserService } from '../../../core/services/user.service';
 import { OrganizationService } from '../../../core/services/organization.service';
 import { RoleService } from '../../../core/services/role.service';
@@ -15,6 +16,7 @@ import { AppUser } from '../../../core/models/user.model';
 import { Organization } from '../../../core/models/organization.model';
 import { Role } from '../../../core/models/role.model';
 import { Store } from '../../../core/models/store.model';
+import { ResetPasswordDialogComponent } from './reset-password-dialog.component';
 
 export interface UserFormDialogData {
   mode: 'create' | 'edit';
@@ -24,7 +26,8 @@ export interface UserFormDialogData {
 /**
  * Create sends the initial password (backend `CreateUserRequest.password`, min 8 chars); edit cannot
  * change username/email/password (`UpdateUserRequest` has none of them), so those controls are
- * disabled in edit mode and only shown for reference.
+ * disabled in edit mode and only shown for reference. A new password is set through the separate
+ * "Reset password" dialog (another user's account only; the backend refuses it for your own).
  */
 @Component({
   selector: 'app-user-form-dialog',
@@ -47,12 +50,17 @@ export class UserFormDialogComponent {
   private readonly roleService = inject(RoleService);
   private readonly storeService = inject(StoreService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly dialog = inject(MatDialog);
+  private readonly authService = inject(AuthService);
   private readonly dialogRef = inject(MatDialogRef<UserFormDialogComponent, boolean>);
   // See note in organization-form-dialog.component.ts on why this is a field, not a ctor param property.
   readonly data = inject(MAT_DIALOG_DATA) as UserFormDialogData;
 
   readonly submitting = signal(false);
   readonly isEdit = this.data.mode === 'edit';
+  /** Someone else's account, and the caller may edit users (the same permission the reset endpoint needs). */
+  readonly canResetPassword =
+    this.isEdit && this.authService.hasPermission('USER_UPDATE') && this.authService.currentUser()?.id !== this.data.user?.id;
   readonly organizations = signal<Organization[]>([]);
   readonly roles = signal<Role[]>([]);
   private readonly allStores = signal<Store[]>([]);
@@ -146,6 +154,10 @@ export class UserFormDialogComponent {
       },
       error: () => this.submitting.set(false)
     });
+  }
+
+  openResetPassword(): void {
+    this.dialog.open(ResetPasswordDialogComponent, { width: '440px', data: { user: this.data.user! }, disableClose: true });
   }
 
   cancel(): void {

@@ -10,11 +10,14 @@ import com.retailpos.sale.entity.SaleStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import java.util.Collection;
+
 public interface SaleService {
 
     SaleResponse create(CreateSaleRequest request, Long soldByUserId);
 
-    Page<SaleResponse> list(SaleStatus status, Long storeId, Long terminalId, Pageable pageable);
+    /** @param storeIds {@code null} = unrestricted; see {@code StoreScopeResolver}. */
+    Page<SaleResponse> list(SaleStatus status, Collection<Long> storeIds, Long terminalId, Pageable pageable);
 
     SaleResponse getById(Long id);
 

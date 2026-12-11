@@ -1,0 +1,59 @@
+<section class="widget" [attr.aria-busy]="loading() || refreshing()" [attr.aria-label]="title()">
+  <header class="widget-head">
+    <div class="titles">
+      <h2>{{ title() }}</h2>
+      @if (subtitle()) {
+        <p>{{ subtitle() }}</p>
+      }
+    </div>
+    <div class="actions">
+      @if (sample()) {
+        <span class="sample-chip" [matTooltip]="sampleHint()" tabindex="0">
+          <mat-icon aria-hidden="true">science</mat-icon>
+          Sample data
+        </span>
+      }
+      <ng-content select="[widgetActions]"></ng-content>
+      @if (tableToggle() && !loading() && !error() && !empty()) {
+        <button
+          mat-icon-button
+          type="button"
+          class="toggle"
+          [attr.aria-pressed]="tableView()"
+          [attr.aria-label]="tableView() ? 'Show chart' : 'Show data table'"
+          [matTooltip]="tableView() ? 'Show chart' : 'Show data table'"
+          (click)="tableView.set(!tableView())"
+        >
+          <mat-icon aria-hidden="true">{{ tableView() ? 'show_chart' : 'table_rows' }}</mat-icon>
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="widget-body" [class.is-refreshing]="refreshing()">
+    @if (loading()) {
+      <div class="skeleton" [style.height.px]="skeletonHeight()" aria-hidden="true">
+        <span class="bar w60"></span>
+        <span class="bar w90"></span>
+        <span class="bar w75"></span>
+        <span class="bar w40"></span>
+      </div>
+    } @else if (error()) {
+      <div class="state error" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <p>{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="retry.emit()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          Try again
+        </button>
+      </div>
+    } @else if (empty()) {
+      <div class="state empty">
+        <mat-icon aria-hidden="true">insights</mat-icon>
+        <p>{{ emptyMessage() }}</p>
+      </div>
+    } @else {
+      <ng-content></ng-content>
+    }
+  </div>
+</section>

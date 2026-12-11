@@ -1,0 +1,248 @@
+@use '../../../styles/tokens' as t;
+
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: block;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--app-header-height);
+  padding: 0 24px;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: saturate(160%) blur(8px);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.menu-btn {
+  margin-left: -8px;
+  color: var(--app-text-muted);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--app-primary-text);
+      text-decoration: underline;
+    }
+  }
+
+  .sep {
+    color: var(--app-border-strong);
+  }
+
+  .current {
+    color: var(--app-text);
+    font-weight: 600;
+    @include t.truncate;
+  }
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.filters {
+  display: contents;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 10px;
+  background: var(--app-bg);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+
+  mat-icon {
+    flex: none;
+    color: var(--app-text-muted);
+  }
+
+  input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: var(--app-text);
+
+    &::placeholder {
+      color: var(--app-text-muted);
+    }
+  }
+
+  &:focus-within {
+    background: #fff;
+    border-color: var(--app-primary);
+    box-shadow: 0 0 0 3px rgb(249 115 22 / 18%);
+  }
+}
+
+.bell {
+  color: var(--app-text-muted);
+}
+
+.new-sale {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  background: var(--app-gradient-primary);
+  color: #fff;
+  box-shadow: 0 4px 12px rgb(234 88 12 / 28%);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, filter 0.15s ease;
+
+  &:hover {
+    filter: brightness(1.04);
+    box-shadow: 0 6px 16px rgb(234 88 12 / 36%);
+  }
+
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--app-primary-soft-2);
+  color: var(--app-primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatar-btn {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+}
+
+.menu-user {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--app-border);
+  line-height: 1.25;
+
+  small {
+    color: var(--app-text-muted);
+  }
+}
+
+.notification-item {
+  height: auto;
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+
+  &.sev-warning mat-icon {
+    color: var(--app-warning);
+  }
+
+  &.sev-danger mat-icon {
+    color: var(--app-danger);
+  }
+}
+
+.notification-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  white-space: normal;
+
+  small {
+    color: var(--app-text-muted);
+  }
+}
+
+.notification-empty {
+  padding: 16px 20px;
+  min-width: 220px;
+  color: var(--app-text-muted);
+  font-size: 14px;
+}
+
+@include t.down(t.$bp-lg) {
+  .search {
+    width: 200px;
+  }
+}
+
+@include t.down(t.$bp-md) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .search {
+    display: none;
+  }
+
+  /* Filters drop to their own full-width row under the title/actions. */
+  .filters {
+    display: flex;
+    gap: 8px;
+    order: 10;
+    flex: 1 1 100%;
+
+    > * {
+      flex: 1 1 0;
+      width: auto;
+    }
+  }
+}
+
+@include t.down(t.$bp-sm) {
+  .new-sale {
+    padding: 0;
+    min-width: 44px;
+    width: 44px;
+
+    mat-icon {
+      margin: 0;
+    }
+  }
+
+  .new-sale-label {
+    display: none;
+  }
+
+  .breadcrumb a,
+  .breadcrumb .sep:first-of-type,
+  .breadcrumb span:not(.current):not(.sep) {
+    display: none;
+  }
+}

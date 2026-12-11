@@ -14,7 +14,9 @@ public final class ConfigKeyDefaults {
             "DEFAULT_CURRENCY", "USD",
             "SHOW_GOLD_RATE", "false",
             "SHOW_BATCH", "false",
-            "DEFAULT_TIMEZONE", "UTC"
+            "DEFAULT_TIMEZONE", "UTC",
+            // Stock level at or below which the dashboard flags a product as low on stock.
+            "LOW_STOCK_THRESHOLD", "10"
     );
 
     private ConfigKeyDefaults() {

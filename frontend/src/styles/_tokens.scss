@@ -1,0 +1,54 @@
+// Build-time design tokens (breakpoints, mixins) shared by component SCSS.
+// Runtime colours/radii/shadows live as CSS custom properties in `src/styles.scss` (`--app-*`), so a
+// theme change is a one-place edit and components never hard-code a brand colour.
+//
+// Usage from a component stylesheet:  @use '../../../styles/tokens' as t;
+
+$bp-sm: 600px;
+$bp-md: 960px;
+$bp-lg: 1280px;
+$bp-xl: 1600px;
+
+/// Styles for viewports narrower than $bp.
+@mixin down($bp) {
+  @media (max-width: #{$bp - 0.02px}) {
+    @content;
+  }
+}
+
+/// Styles for viewports $bp wide and up.
+@mixin up($bp) {
+  @media (min-width: $bp) {
+    @content;
+  }
+}
+
+/// White surface with the thin border + soft shadow used by every dashboard card.
+@mixin card {
+  background: var(--app-card);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-card);
+}
+
+/// Subtle lift on hover; the global reduced-motion rule neutralises the transition.
+@mixin card-hover {
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+
+  &:hover {
+    box-shadow: var(--app-shadow-hover);
+    border-color: var(--app-primary-border);
+    transform: translateY(-2px);
+  }
+}
+
+@mixin focus-ring {
+  outline: 2px solid var(--app-primary-strong);
+  outline-offset: 2px;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

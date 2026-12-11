@@ -1,0 +1,1 @@
+function s(n){let t=new Date,e=r=>String(r).padStart(2,"0"),g=`${t.getFullYear()}${e(t.getMonth()+1)}${e(t.getDate())}`,o=`${e(t.getHours())}${e(t.getMinutes())}${e(t.getSeconds())}`;return`${n}-${g}-${o}`}export{s as a};

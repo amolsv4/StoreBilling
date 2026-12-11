@@ -3,5 +3,7 @@
 // "development" fileReplacements configuration in angular.json.
 export const environment = {
   production: true,
-  apiBaseUrl: 'http://localhost:8080/api/v1'
+  // Relative URL: the production UI is served by nginx on the same origin as the API
+  // (nginx proxies /api/ to the backend), so no host name is hardcoded here.
+  apiBaseUrl: '/api/v1'
 };

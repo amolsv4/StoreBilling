@@ -70,6 +70,15 @@ class StoreScopeResolverTest {
     }
 
     @Test
+    void omittedStoreIdIsUnrestrictedForAnAdminEvenWithoutTheAllStoreFlag() {
+        // AccessValidator.hasStoreAccess already lets ADMIN/SUPER_ADMIN through; the list default must agree,
+        // otherwise an admin with no assigned stores would see an empty list while by-id reads succeed.
+        UserPrincipal admin = principal(false, Set.of(), List.of(UserPrincipal.roleAuthority("ADMIN")));
+
+        assertThat(StoreScopeResolver.resolve(admin, null, accessValidator)).isNull();
+    }
+
+    @Test
     void explicitStoreIdWithinTheCallersAccessResolvesToASingletonSetAndDoesNotThrow() {
         UserPrincipal restrictedUser = principal(false, Set.of(5L, 7L), List.of());
 

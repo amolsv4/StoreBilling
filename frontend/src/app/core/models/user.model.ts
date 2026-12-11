@@ -1,4 +1,4 @@
-/** Matches backend `CreateUserRequest`. The initial password is set here; there is no change-password endpoint yet. */
+/** Matches backend `CreateUserRequest`. The initial password is set here; an admin can replace it later (see `UserResetPasswordRequest`). */
 export interface UserCreateRequest {
   username: string;
   email: string;
@@ -23,6 +23,11 @@ export interface UserUpdateRequest {
   accountLocked: boolean;
   storeIds: number[];
   roleCodes: string[];
+}
+
+/** Matches backend `ResetPasswordRequest` (`PUT /users/{id}/password`). The backend accepts 8-72 characters (72 bytes at most). */
+export interface UserResetPasswordRequest {
+  newPassword: string;
 }
 
 /** Mirrors backend `UserResponse`. Named `AppUser` (not `User`) to avoid clashing with the DOM's global `User` type. */

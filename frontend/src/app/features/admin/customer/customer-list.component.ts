@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PageEvent } from '@angular/material/paginator';
 import { AuthService } from '../../../core/services/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CustomerService } from '../../../core/services/customer.service';
 import { Customer } from '../../../core/models/customer.model';
 import { DataTableColumn, DataTableComponent } from '../../../shared/components/data-table/data-table.component';
@@ -24,6 +25,8 @@ export class CustomerListComponent {
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
   protected readonly authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly loading = signal(false);
   readonly customers = signal<Customer[]>([]);
@@ -43,6 +46,15 @@ export class CustomerListComponent {
 
   constructor() {
     this.load();
+
+    // Deep link from the dashboard's quick actions: open the create dialog straight away, then drop the
+    // parameter so a refresh or "back" does not reopen it.
+    if (this.route.snapshot.queryParamMap.has('new')) {
+      this.router.navigate([], { queryParams: { new: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      if (this.authService.hasPermission('CUSTOMER_CREATE')) {
+        this.openCreate();
+      }
+    }
   }
 
   load(): void {

@@ -1,31 +1,67 @@
-.shell-toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+@use '../../../styles/tokens' as t;
+
+:host {
+  display: block;
+  min-height: 100vh;
 }
 
-.shell-title {
-  margin-left: 8px;
-  font-weight: 500;
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -48px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--app-radius-sm);
+  background: var(--app-text);
+  color: #fff;
+  text-decoration: none;
+  transition: top 0.15s ease;
+
+  &:focus {
+    top: 12px;
+  }
 }
 
-.shell-spacer {
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--app-bg);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
+  min-width: 0;
 }
 
-.shell-container {
-  height: calc(100vh - 64px);
-}
-
-.shell-sidenav {
-  width: 240px;
-}
-
-.shell-content {
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 24px;
   box-sizing: border-box;
+  outline: none;
 }
 
-.active-nav-item {
-  background: rgba(0, 0, 0, 0.06);
+@include t.down(t.$bp-md) {
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 25;
+    background: rgb(15 23 42 / 45%);
+    animation: scrim-in 0.2s ease;
+  }
+
+  .content {
+    padding: 16px 12px;
+  }
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

@@ -3,6 +3,12 @@ export interface LoginRequest {
   password: string;
 }
 
+/** Matches backend `ChangePasswordRequest` (`PUT /me/password`): the signed-in user's own password change. */
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 /** The `user` object nested inside the login response payload. */
 export interface LoginResponseUser {
   id: number;
@@ -51,15 +57,24 @@ export interface JwtClaims {
   jti: string;
 }
 
+/** Mirrors backend `MeResponse` (`GET /me`): the server's own, fresh view of the caller's authorization. */
+export interface MeResponse {
+  userId: number;
+  username: string;
+  roles: string[];
+  permissions: string[];
+  organizationId: number | null;
+  allStoreAccess: boolean;
+  storeAccess: number[];
+}
+
 /**
  * The application's in-memory view of the signed-in user. Extends the login response's user object
  * with a `permissions` array.
  *
- * NOTE: the backend contract's login response and JWT claims only carry `roles` (role codes), not
- * resolved permission codes. There is no endpoint that returns "my permissions" directly. To make the
- * permission-aware nav/guards work, AuthService derives `permissions` client-side by fetching all
- * roles (GET /role, which includes each role's `permissions: string[]`) and unioning the permission
- * codes for the roles the current user holds. See AuthService.loadPermissions().
+ * The login response and JWT claims only carry role codes, so AuthService fills `permissions` (and
+ * refreshes roles/organization/store access) from `GET /me` right after login and on session restore.
+ * See AuthService.loadPermissions().
  */
 export interface CurrentUser extends LoginResponseUser {
   permissions: string[];

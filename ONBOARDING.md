@@ -49,6 +49,15 @@ Category (hierarchical, self-referencing parent with cycle prevention), Product 
 - **Customer receipt notification**: Email/SMS/WhatsApp — currently a **logging-only stub** (`NoOpNotificationServiceImpl`), not wired to a real provider. See §7.
 - **POS frontend**: `/pos` full-screen area outside the admin shell — session picker (pick store/terminal, persisted per-tab via `sessionStorage`), the sale screen (product/customer search-as-you-type, editable cart, `CurrencyPipe` bound to the sale's resolved currency), payment dialog (incremental tender entry, safe retry on failure), receipt dialog with print + notification buttons, held bills.
 
+### Role-based dashboard & access control (post-Phase 3)
+- **Dashboard** (`/dashboard`, `frontend/src/app/features/dashboard/`): KPI tiles, sales overview, revenue-vs-profit, sales by category, payment methods, hourly sales, top products, inventory alerts, recent transactions and quick actions, in a white/orange theme. Which widgets a user sees is decided only by permissions (`DASHBOARD_WIDGETS` in `dashboard-widgets.config.ts`); each widget calls its own backend endpoint (`/api/v1/dashboard/*`) which enforces the same permission and narrows the data to the caller's organization, stores and - without `DASHBOARD_SALES` - their own sales. Charts are plain SVG components under `shared/charts/` (no chart library), each with tooltips, keyboard support and a table view.
+- **Permissions** `DASHBOARD_VIEW / _SALES / _INVENTORY / _FINANCIAL / _PROFIT` and the roles `BUSINESS_OWNER`, `INVENTORY_MANAGER`, `ACCOUNTANT` are delivered as a **review script for a DBA** (`docs/dashboard-rbac-seed-review.md`) - not a migration, and not applied by default. Until it is run, the dashboard shows "No dashboard widgets are enabled for your role".
+- **`GET /api/v1/me`** returns the caller's roles, permissions and store scope straight from the server; the frontend uses it instead of deriving permissions from the role catalogue (which cashiers cannot read). **`GET /api/v1/permissions`** feeds the Role editor, so the permission list can no longer drift from the database.
+- **Privilege-escalation guard** (`auth/PrivilegeGuard`): on user/role create and update, a caller can only grant roles/permissions/stores they hold themselves, only a SUPER_ADMIN can grant SUPER_ADMIN, and nobody can change their own roles, store access or account status.
+- **List scoping**: `GET /sales`, `/stores` and `/terminals` return only the caller's stores (previously an omitted `storeId` returned everything).
+- **Sample data**: gross profit / margin need a per-product cost price that the system does not store yet, so those widgets show clearly labelled sample data (`dashboard-sample.data.ts`). Nothing else on the dashboard is sample data.
+- **Configuration keys used**: `LOW_STOCK_THRESHOLD` (default 10, per store/org) and `DEFAULT_TIMEZONE` / each store's `timezone` (day and hour bucketing).
+
 ## 5. Conventions — keep these consistent in future work
 
 These aren't arbitrary — they were established deliberately and enforced across three phases. Deviating breaks consistency for whoever comes after you.
@@ -88,6 +97,9 @@ Per the original phase plan, in order:
 - **No customer consent tracking for notifications.** Before real sends go live, add per-channel opt-in tracking on `Customer` — flagged in the Phase 3 plan, not built.
 - **Purchase receipts have no structured Supplier entity** — just a free-text `supplier_name` field. Add a real `Supplier` master (with its own permission module) if/when purchasing scope grows (payables, supplier-wise reporting).
 - **Price resolution is single-price-list-per-store.** `Store.defaultPriceListId` is one FK, not a priority chain — if multi-tier pricing (e.g. per customer group) becomes a requirement, this needs real design work, not just a schema tweak.
+- **Organization isolation is partial.** The dashboard, sales/store/terminal lists and user/role administration are scoped (see above), but other master-data lists (products, customers, price lists, tax) and an organization-bound admin's view of sales/stores/terminals are not yet isolated per organization.
+- **No cost price, returns/refunds, expenses, suppliers, shifts or reports module.** Widgets that would need them are either labelled sample data (profit) or absent (no dead links).
+- **Dashboard aggregates scan the sale rows of the selected range** and bucket by day/hour in Java using the store/organization time zone. Fine at POC volumes; at scale, add a composite index (`sale (status, completed_date, store_id)`) and/or pre-aggregate.
 - **Negative stock is allowed by design** (see §4) but the "allow negative stock" behavior isn't yet a configurable per-org flag, even though the Configuration engine from Phase 1 could support it. Flagged as a natural small addition.
 
 ## 8. Local setup

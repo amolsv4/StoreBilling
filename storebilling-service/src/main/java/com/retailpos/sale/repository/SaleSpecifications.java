@@ -6,6 +6,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -17,14 +18,18 @@ public final class SaleSpecifications {
     private SaleSpecifications() {
     }
 
-    public static Specification<Sale> filter(SaleStatus status, Long storeId, Long terminalId) {
+    /**
+     * @param storeIds {@code null} = no store restriction; an empty collection matches nothing (a caller
+     *                 with no accessible stores must see no rows, never all rows).
+     */
+    public static Specification<Sale> filter(SaleStatus status, Collection<Long> storeIds, Long terminalId) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
             }
-            if (storeId != null) {
-                predicates.add(cb.equal(root.get("store").get("id"), storeId));
+            if (storeIds != null) {
+                predicates.add(storeIds.isEmpty() ? cb.disjunction() : root.get("store").get("id").in(storeIds));
             }
             if (terminalId != null) {
                 predicates.add(cb.equal(root.get("terminal").get("id"), terminalId));

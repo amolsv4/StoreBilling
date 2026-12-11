@@ -1,0 +1,105 @@
+<header class="topbar">
+  <button
+    mat-icon-button
+    type="button"
+    class="menu-btn"
+    (click)="toggleSidebar()"
+    [attr.aria-label]="layout.isMobile() ? 'Open navigation menu' : layout.collapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+    [attr.aria-expanded]="layout.isMobile() ? layout.mobileOpen() : !layout.collapsed()"
+    aria-controls="app-sidebar"
+  >
+    <mat-icon aria-hidden="true">{{ layout.isMobile() ? 'menu' : layout.collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
+  </button>
+
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a routerLink="/dashboard">Home</a>
+    @if (section()) {
+      <span class="sep" aria-hidden="true">/</span>
+      <span>{{ section() }}</span>
+    }
+    @if (pageTitle()) {
+      <span class="sep" aria-hidden="true">/</span>
+      <span class="current" aria-current="page">{{ pageTitle() }}</span>
+    }
+  </nav>
+
+  <span class="spacer"></span>
+
+  <form *appHasPermission="'DASHBOARD_VIEW'" class="search" role="search" (submit)="search($event)">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input
+      type="search"
+      [formControl]="searchControl"
+      placeholder="Search invoices or customers"
+      aria-label="Search invoices or customers"
+    />
+  </form>
+
+  <!-- Filters pull in the datepicker/select code, so they load only on pages that use them. -->
+  @defer (when showFilters()) {
+    <div class="filters">
+      <app-date-range-selector />
+      <app-store-selector />
+    </div>
+  }
+
+  <button
+    mat-icon-button
+    type="button"
+    class="bell"
+    [matMenuTriggerFor]="notificationMenu"
+    (menuOpened)="notifications.markAllRead()"
+    [matBadge]="notifications.unreadCount() || null"
+    matBadgeColor="warn"
+    matBadgeSize="small"
+    [attr.aria-label]="notifications.unreadCount() ? notifications.unreadCount() + ' unread notifications' : 'Notifications'"
+  >
+    <mat-icon aria-hidden="true">notifications_none</mat-icon>
+  </button>
+  <mat-menu #notificationMenu="matMenu" xPosition="before" class="notification-menu">
+    @for (item of notifications.items(); track item.id) {
+      <a mat-menu-item [routerLink]="item.link" class="notification-item" [class]="'sev-' + item.severity">
+        <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+        <span class="notification-text">
+          <strong>{{ item.title }}</strong>
+          <small>{{ item.detail }}</small>
+        </span>
+      </a>
+    } @empty {
+      <div class="notification-empty">You're all caught up.</div>
+    }
+  </mat-menu>
+
+  <a *appHasPermission="'SALES_CREATE'" mat-flat-button class="new-sale" routerLink="/pos" aria-label="New sale">
+    <mat-icon aria-hidden="true">add_shopping_cart</mat-icon>
+    <span class="new-sale-label">New Sale</span>
+  </a>
+
+  <button
+    mat-icon-button
+    type="button"
+    class="avatar-btn"
+    [matMenuTriggerFor]="userMenu"
+    [attr.aria-label]="'Account menu for ' + user.name()"
+  >
+    <span class="avatar" aria-hidden="true">{{ user.initials() }}</span>
+  </button>
+  <mat-menu #userMenu="matMenu" xPosition="before">
+    <div class="menu-user" role="presentation">
+      <strong>{{ user.name() }}</strong>
+      <small>{{ user.roles() }}</small>
+    </div>
+    <a mat-menu-item routerLink="/pos" *appHasPermission="'SALES_CREATE'">
+      <mat-icon aria-hidden="true">point_of_sale</mat-icon>
+      <span>Go to POS</span>
+    </a>
+    <button mat-menu-item type="button" (click)="changePassword()">
+      <mat-icon aria-hidden="true">lock_reset</mat-icon>
+      <span>Change password</span>
+    </button>
+    <button mat-menu-item type="button" (click)="logout()">
+      <mat-icon aria-hidden="true">logout</mat-icon>
+      <span>Logout</span>
+    </button>
+  </mat-menu>
+</header>

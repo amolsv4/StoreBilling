@@ -1,0 +1,31 @@
+# systemd unit for the StoreBilling backend - FOR REVIEW.
+#
+# TEST LAYOUT: runs as user "ubuntu" from /home/ubuntu/retailpos/StoreBilling/ . For production use a
+# dedicated service user and the layout in deployment/04 and deployment/06.
+#
+# Install as /etc/systemd/system/storebilling.service on the server (a human action, with sudo).
+#
+# Check before use:
+#   1. The jar is /home/ubuntu/retailpos/StoreBilling/storebilling-service.jar (exactly one ".jar";
+#      Linux paths are case-sensitive). If your jar is in a subfolder, change ExecStart.
+#   2. The real path of the java executable (Corretto 25): run "which java". Must report version 25.
+#   3. Size -Xms/-Xmx to the VM. MySQL runs on the same VM and needs memory too.
+
+[Unit]
+Description=StoreBilling Service
+After=network-online.target mysql.service
+Wants=network-online.target mysql.service
+
+[Service]
+User=ubuntu
+EnvironmentFile=/home/ubuntu/retailpos/StoreBilling/config/storebilling.env
+WorkingDirectory=/home/ubuntu/retailpos/StoreBilling
+ExecStart=/usr/bin/java -Xms512m -Xmx1g -XX:+ExitOnOutOfMemoryError -jar /home/ubuntu/retailpos/StoreBilling/storebilling-service.jar
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

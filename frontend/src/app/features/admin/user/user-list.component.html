@@ -1,4 +1,4 @@
-<app-page-header title="Users" subtitle="Staff accounts. Credential/password management is not part of this phase.">
+<app-page-header title="Users" subtitle="Staff accounts. To set a new password for someone, open Edit and choose Reset password.">
   <button mat-flat-button color="primary" *ngIf="authService.hasPermission('USER_CREATE')" (click)="openCreate()">
     <mat-icon>add</mat-icon>
     Add User

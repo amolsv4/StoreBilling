@@ -1,0 +1,61 @@
+@use 'chart-base';
+
+@include chart-base.chart-base;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.chart-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: var(--plot-min, 220px);
+}
+
+.plot[hidden] {
+  display: none;
+}
+
+.plot svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* Columns grow from the baseline; transform-box keeps the origin on the bar itself. */
+.bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transition: filter 0.12s ease;
+}
+
+.bar.is-hover {
+  filter: brightness(1.1) saturate(1.05);
+}
+
+.tooltip {
+  transform: translateX(-50%);
+
+  &.flip {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

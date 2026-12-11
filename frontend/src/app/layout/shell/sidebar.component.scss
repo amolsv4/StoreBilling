@@ -1,0 +1,229 @@
+@use '../../../styles/tokens' as t;
+
+/* The host IS the sidebar: a sticky full-height column on desktop, an overlay drawer on small screens. */
+:host {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--app-sidebar-width);
+  height: 100vh;
+  background: var(--app-card);
+  border-right: 1px solid var(--app-border);
+  transition: width 0.2s ease, transform 0.2s ease;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--app-header-height);
+  padding: 0 18px;
+  flex: none;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--app-gradient-primary);
+  color: #fff;
+  box-shadow: 0 4px 10px rgb(234 88 12 / 28%);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  white-space: nowrap;
+
+  strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--app-text);
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--app-text-muted);
+  }
+}
+
+.nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--app-border-strong) transparent;
+  padding: 12px 12px 8px;
+}
+
+.nav-group + .nav-group {
+  margin-top: 6px;
+}
+
+.nav-group-label {
+  padding: 10px 12px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+  white-space: nowrap;
+}
+
+.nav-divider {
+  margin: 8px 10px;
+  border: 0;
+  border-top: 1px solid var(--app-border);
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  margin: 2px 0;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--app-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  mat-icon {
+    flex: none;
+    color: var(--app-text-muted);
+    transition: color 0.15s ease;
+  }
+
+  &:hover {
+    background: #f1f5f9;
+  }
+
+  &:focus-visible {
+    @include t.focus-ring;
+  }
+
+  &.is-active {
+    background: var(--app-primary-soft);
+    color: var(--app-primary-text);
+    font-weight: 600;
+
+    mat-icon {
+      color: var(--app-primary-strong);
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -12px;
+      top: 8px;
+      bottom: 8px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--app-primary);
+    }
+  }
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  padding: 14px 18px;
+  border-top: 1px solid var(--app-border);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--app-primary-soft-2);
+  color: var(--app-primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.user-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+
+  strong {
+    font-size: 14px;
+    @include t.truncate;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--app-text-muted);
+    @include t.truncate;
+  }
+}
+
+/* Icon rail (collapsed) */
+:host(.is-rail) {
+  width: var(--app-sidebar-width-collapsed);
+
+  .brand {
+    padding: 0 17px;
+  }
+
+  .brand-text,
+  .nav-label,
+  .user-meta {
+    display: none;
+  }
+
+  .nav {
+    padding: 12px 10px 8px;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 0;
+
+    &.is-active::before {
+      left: -10px;
+    }
+  }
+
+  .sidebar-user {
+    justify-content: center;
+    padding: 14px 0;
+  }
+}
+
+@include t.down(t.$bp-md) {
+  :host {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(var(--app-sidebar-width), 86vw);
+    transform: translateX(-100%);
+  }
+
+  :host(.is-open) {
+    transform: none;
+    box-shadow: 0 0 40px rgb(15 23 42 / 25%);
+  }
+}

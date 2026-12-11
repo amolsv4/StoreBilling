@@ -1,0 +1,166 @@
+// Chrome shared by every SVG chart. Text wears text tokens - the colour lives only on the marks and on the
+// small key beside a label (skill: "text never wears the data colour").
+
+@mixin chart-base {
+  :host {
+    display: block;
+    position: relative;
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    font-family: inherit;
+  }
+
+  svg:focus-visible {
+    outline: 2px solid var(--app-primary-strong);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .grid-line {
+    stroke: var(--viz-grid);
+    stroke-width: 1;
+  }
+
+  .axis-line {
+    stroke: var(--viz-axis);
+    stroke-width: 1;
+  }
+
+  .axis-text {
+    fill: var(--viz-ink-2);
+    font-size: 11px;
+  }
+
+  .end-label {
+    fill: var(--viz-ink);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Legend: a key that mirrors the mark (line for lines, swatch for bars), text in a text token. */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    color: var(--viz-ink-2);
+  }
+
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .key-line {
+    width: 14px;
+    height: 0;
+    border-top: 2px solid currentColor;
+    border-radius: 2px;
+  }
+
+  .key-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  /* Tooltip: values lead, series names follow. */
+  .tooltip {
+    position: absolute;
+    z-index: 5;
+    min-width: 150px;
+    max-width: 260px;
+    padding: 10px 12px;
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    background: var(--app-card);
+    box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
+    pointer-events: none;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--viz-ink-2);
+    transition: opacity 0.12s ease;
+  }
+
+  .tooltip-title {
+    margin-bottom: 6px;
+    font-weight: 500;
+    color: var(--viz-ink-2);
+  }
+
+  .tooltip-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 0;
+  }
+
+  .tooltip-row strong {
+    margin-left: auto;
+    padding-left: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--viz-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Table-view twin of the chart: same data, WCAG-clean. */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--viz-ink);
+  }
+
+  .data-table caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--viz-grid);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table th:first-child,
+  .data-table td:first-child {
+    text-align: left;
+  }
+
+  .data-table th {
+    font-weight: 600;
+    color: var(--viz-ink-2);
+  }
+
+  .table-scroll {
+    max-height: 280px;
+    overflow: auto;
+  }
+
+  @media (forced-colors: active) {
+    .mark {
+      forced-color-adjust: none;
+      stroke: CanvasText;
+      fill: Highlight;
+    }
+  }
+}

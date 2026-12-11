@@ -4,18 +4,17 @@ import { Router } from '@angular/router';
 import { Observable, catchError, defer, map, of, shareReplay, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
-import { CurrentUser, JwtClaims, LoginRequest, LoginResponse } from '../models/auth.model';
-import { RoleService } from './role.service';
+import { ChangePasswordRequest, CurrentUser, JwtClaims, LoginRequest, LoginResponse, MeResponse } from '../models/auth.model';
 import { TokenService } from './token.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly tokenService = inject(TokenService);
-  private readonly roleService = inject(RoleService);
   private readonly router = inject(Router);
 
   private readonly baseUrl = `${environment.apiBaseUrl}/auth`;
+  private readonly meUrl = `${environment.apiBaseUrl}/me`;
 
   private readonly _currentUser = signal<CurrentUser | null>(null);
   /** Exposed as a read-only signal, per the phase spec. */
@@ -72,6 +71,14 @@ export class AuthService {
     );
   }
 
+  /**
+   * The signed-in user changes their own password. A wrong current password comes back as HTTP 400 (not
+   * 401), so the error interceptor shows the message instead of treating it as an expired session.
+   */
+  changePassword(request: ChangePasswordRequest): Observable<void> {
+    return this.http.put<ApiResponse<null>>(`${this.meUrl}/password`, request).pipe(map(() => undefined));
+  }
+
   logout(): void {
     this.http.post<ApiResponse<null>>(`${this.baseUrl}/logout`, {}).subscribe({
       complete: () => this.finishLogout(),
@@ -99,29 +106,27 @@ export class AuthService {
   }
 
   /**
-   * Derives the current user's effective permissions from their role codes.
-   *
-   * DEVIATION NOTE: the backend contract's login response/JWT only carry `roles: string[]` (role
-   * codes) - there is no "my permissions" endpoint. GET /role returns each role's full
-   * `permissions: string[]`, so we fetch the role catalog and union the permission codes for every
-   * role the user holds. This does mean the nav/guards are only as fresh as the last role fetch
-   * (i.e. a role's permissions changing server-side won't reflect until next login/refresh) - an
-   * acceptable trade-off for a Phase 1 POC.
+   * Loads the caller's effective authorization from the server (`GET /me`): permissions are the union
+   * over all of their roles, read fresh from the database. This replaced deriving them client-side
+   * from `GET /roles`, which needs `ROLE_VIEW` - a permission cashiers and most non-admin roles
+   * lack - so those users ended up with an empty permission list and no navigation.
    */
   private loadPermissions(): Observable<CurrentUser> {
     const user = this._currentUser();
     if (!user) {
       return of(null as unknown as CurrentUser);
     }
-    return this.roleService.listAll().pipe(
-      map((roles) => {
-        const permissionSet = new Set<string>();
-        for (const role of roles) {
-          if (user.roles.includes(role.code)) {
-            role.permissions.forEach((p) => permissionSet.add(p));
-          }
-        }
-        const updated: CurrentUser = { ...user, permissions: Array.from(permissionSet) };
+    return this.http.get<ApiResponse<MeResponse>>(this.meUrl).pipe(
+      map((res) => {
+        const me = res.data;
+        const updated: CurrentUser = {
+          ...user,
+          roles: me.roles,
+          organizationId: me.organizationId,
+          allStores: me.allStoreAccess,
+          storeAccess: me.storeAccess,
+          permissions: me.permissions
+        };
         this._currentUser.set(updated);
         return updated;
       }),
@@ -129,7 +134,7 @@ export class AuthService {
         // If the role lookup fails, don't block login entirely - the user is authenticated but will
         // simply see no permission-gated nav items/routes until the next successful refresh. Log it
         // loudly though: this used to swallow a real response-shape bug with no trace at all.
-        console.error('Failed to derive permissions from /roles; the nav will be empty.', err);
+        console.error('Failed to load permissions from /me; the nav will be empty.', err);
         return of(user);
       })
     );

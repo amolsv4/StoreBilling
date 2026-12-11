@@ -1,0 +1,87 @@
+<div class="chart-wrap">
+  @if (series().length > 1) {
+    <ul class="legend" aria-label="Legend">
+      @for (s of series(); track s.name) {
+        <li><span class="key-swatch" [style.background]="s.color" aria-hidden="true"></span>{{ s.name }}</li>
+      }
+    </ul>
+  }
+
+  @if (tableView()) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <caption>{{ ariaLabel() }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ caption() }}</th>
+            @for (s of series(); track s.name) {
+              <th scope="col">{{ s.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of tableRows(); track $index) {
+            <tr>
+              <td>{{ row.label }}</td>
+              @for (value of row.values; track $index) {
+                <td>{{ valueFormat()(value) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <div class="plot" appElementSize [style.--plot-min.px]="height()" [hidden]="tableView()">
+    @if (!tableView()) {
+      <svg
+        [attr.width]="width()"
+        [attr.height]="boxHeight()"
+        [attr.viewBox]="'0 0 ' + width() + ' ' + boxHeight()"
+        role="application"
+        tabindex="0"
+        [attr.aria-label]="summary()"
+        (pointermove)="onPointerMove($event)"
+        (pointerleave)="clear()"
+        (keydown)="onKey($event)"
+        (focus)="onFocus()"
+        (blur)="clear()"
+      >
+        @for (tick of yTicks(); track tick.y) {
+          <line class="grid-line" [attr.x1]="pad.left" [attr.x2]="width() - pad.right" [attr.y1]="tick.y" [attr.y2]="tick.y" />
+          <text class="axis-text" [attr.x]="pad.left - 8" [attr.y]="tick.y + 4" text-anchor="end">{{ tick.label }}</text>
+        }
+        <line class="axis-line" [attr.x1]="pad.left" [attr.x2]="width() - pad.right" [attr.y1]="baselineY()" [attr.y2]="baselineY()" />
+        @for (tick of xTicks(); track tick.x) {
+          <text class="axis-text" [attr.x]="tick.x" [attr.y]="baselineY() + 18" text-anchor="middle">{{ tick.label }}</text>
+        }
+
+        @for (key of [renderKey()]; track key) {
+          @for (group of bars(); track $index; let i = $index) {
+            @for (bar of group; track $index) {
+              <path class="bar mark" [class.is-hover]="hoverIndex() === i" [attr.d]="bar.path" [style.fill]="bar.color" />
+            }
+          }
+        }
+
+        @if (peakLabel(); as label) {
+          <text class="end-label" [attr.x]="label.x" [attr.y]="label.y" text-anchor="middle">{{ label.text }}</text>
+        }
+      </svg>
+
+      @if (tooltip(); as tip) {
+        <div class="tooltip" role="status" [style.left.px]="tip.left" [style.top.px]="pad.top" [class.flip]="tip.flip">
+          <div class="tooltip-title">{{ tip.title }}</div>
+          @for (row of tip.rows; track row.name) {
+            <div class="tooltip-row">
+              <span class="key-swatch" [style.background]="row.color" aria-hidden="true"></span>
+              <span>{{ row.name }}</span>
+              <strong>{{ valueFormat()(row.value) }}</strong>
+            </div>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

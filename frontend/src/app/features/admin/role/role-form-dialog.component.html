@@ -20,7 +20,7 @@
     <mat-form-field appearance="outline" class="full-span">
       <mat-label>Permissions</mat-label>
       <mat-select formControlName="permissionCodes" multiple>
-        <mat-option *ngFor="let code of availablePermissionCodes" [value]="code">{{ code }}</mat-option>
+        <mat-option *ngFor="let permission of availablePermissions()" [value]="permission.code">{{ permission.code }}</mat-option>
       </mat-select>
     </mat-form-field>
 

@@ -1,5 +1,6 @@
 package com.retailpos.user.service;
 
+import com.retailpos.common.exception.BusinessException;
 import com.retailpos.common.exception.DuplicateResourceException;
 import com.retailpos.common.exception.ResourceNotFoundException;
 import com.retailpos.organization.entity.Organization;
@@ -24,11 +25,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 
 @Service
 public class UserServiceImpl implements UserService {
+
+    /** BCrypt only reads the first 72 bytes of a password. */
+    static final int MAX_PASSWORD_BYTES = 72;
 
     private final UserRepository userRepository;
     private final OrganizationRepository organizationRepository;
@@ -101,6 +106,38 @@ public class UserServiceImpl implements UserService {
         assignStoreAccess(saved, request.storeIds());
 
         return toResponseWithAssignments(saved);
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(Long id, String newPassword) {
+        assertFitsBcrypt(newPassword);
+        User user = getEntity(id);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    @Override
+    @Transactional
+    public void changeOwnPassword(Long userId, String currentPassword, String newPassword) {
+        assertFitsBcrypt(newPassword);
+        User user = getEntity(userId);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BusinessException("The current password is incorrect.", CURRENT_PASSWORD_INCORRECT);
+        }
+        if (newPassword.equals(currentPassword)) {
+            throw new BusinessException("The new password must be different from the current password.", "PASSWORD_UNCHANGED");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+    }
+
+    /** The encoder rejects input over 72 bytes (an IllegalArgumentException, i.e. a 500); say so as a 400. */
+    private void assertFitsBcrypt(String password) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new BusinessException("Password is too long: at most " + MAX_PASSWORD_BYTES
+                    + " bytes (characters outside A-Z, a-z and 0-9 can use more than one).", "PASSWORD_TOO_LONG");
+        }
     }
 
     @Override

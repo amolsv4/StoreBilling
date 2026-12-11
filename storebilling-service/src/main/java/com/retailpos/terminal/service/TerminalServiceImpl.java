@@ -15,6 +15,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
+
 @Service
 public class TerminalServiceImpl implements TerminalService {
 
@@ -65,14 +67,14 @@ public class TerminalServiceImpl implements TerminalService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<TerminalResponse> list(Pageable pageable) {
-        return terminalRepository.findAll(pageable).map(terminalMapper::toResponse);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Page<TerminalResponse> listByStore(Long storeId, Pageable pageable) {
-        return terminalRepository.findAllByStoreId(storeId, pageable).map(terminalMapper::toResponse);
+    public Page<TerminalResponse> list(Collection<Long> storeIds, Pageable pageable) {
+        if (storeIds == null) {
+            return terminalRepository.findAll(pageable).map(terminalMapper::toResponse);
+        }
+        if (storeIds.isEmpty()) {
+            return Page.empty(pageable);
+        }
+        return terminalRepository.findAllByStoreIdIn(storeIds, pageable).map(terminalMapper::toResponse);
     }
 
     private Terminal getEntity(Long id) {

@@ -1,0 +1,108 @@
+<app-widget-card
+  [title]="fullPage() ? 'All transactions' : 'Recent transactions'"
+  [subtitle]="filter.label()"
+  [loading]="loading()"
+  [refreshing]="refreshing()"
+  [error]="error()"
+  [skeletonHeight]="260"
+  (retry)="reload()"
+>
+  <label widgetActions class="search">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input
+      type="search"
+      [value]="searchText()"
+      (input)="onSearchInput($event)"
+      placeholder="Search invoice, customer, cashier"
+      aria-label="Search transactions"
+    />
+    @if (searchText()) {
+      <button type="button" class="clear" (click)="clearSearch()" aria-label="Clear search">
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </label>
+
+  <div class="table-wrap">
+    <table class="tx">
+      <thead>
+        <tr>
+          @for (col of columns; track col.key) {
+            <th scope="col" [class.numeric]="col.numeric" [attr.aria-sort]="col.sortable ? ariaSort(col.key) : null">
+              @if (col.sortable) {
+                <button type="button" class="sort" (click)="sortBy(col.key)">
+                  {{ col.label }}
+                  <mat-icon aria-hidden="true" class="sort-icon" [class.is-active]="sort() === col.key">
+                    {{ sort() === col.key ? (direction() === 'asc' ? 'arrow_upward' : 'arrow_downward') : 'unfold_more' }}
+                  </mat-icon>
+                </button>
+              } @else {
+                <span [class.sr-only]="col.key === 'actions'">{{ col.label }}</span>
+              }
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            <td data-label="Invoice" class="invoice">{{ row.invoiceNumber ?? 'Draft #' + row.id }}</td>
+            <td data-label="Date & time">{{ format.dateTime(row.date) }}</td>
+            <td data-label="Customer" class="truncate">{{ row.customerName }}</td>
+            <td data-label="Cashier" class="truncate">{{ row.cashierName }}</td>
+            <td data-label="Payment">{{ methods(row) }}</td>
+            <td data-label="Total" class="numeric amount">{{ format.money(row.total, row.currency) }}</td>
+            <td data-label="Status">
+              <span class="badge" class="badge" [class]="'status-' + row.status.toLowerCase()">
+                <mat-icon aria-hidden="true">{{ statusView(row.status).icon }}</mat-icon>
+                {{ statusView(row.status).label }}
+              </span>
+            </td>
+            <td data-label="Actions" class="actions">
+              <button
+                mat-icon-button
+                type="button"
+                (click)="openDetails(row)"
+                [attr.aria-label]="'View details for ' + (row.invoiceNumber ?? 'draft ' + row.id)"
+                matTooltip="View details"
+              >
+                <mat-icon aria-hidden="true">visibility</mat-icon>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr class="empty-row">
+            <td [attr.colspan]="columns.length">
+              <mat-icon aria-hidden="true">receipt_long</mat-icon>
+              <span>{{ search() ? 'No transactions match “' + search() + '”.' : 'No transactions in this period.' }}</span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="pager">
+    <span class="range" aria-live="polite">{{ firstItem() }}–{{ lastItem() }} of {{ total() }}</span>
+    @if (fullPage()) {
+      <label class="size">
+        Rows
+        <select (change)="setPageSize(+$any($event.target).value)" aria-label="Rows per page">
+          @for (option of pageSizes; track option) {
+            <option [value]="option" [selected]="effectiveSize() === option">{{ option }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <a class="view-all" routerLink="/sales">View all transactions<mat-icon aria-hidden="true">arrow_forward</mat-icon></a>
+    }
+    <span class="buttons">
+      <button mat-icon-button type="button" (click)="previous()" [disabled]="!hasPrevious()" aria-label="Previous page">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      <button mat-icon-button type="button" (click)="next()" [disabled]="!hasNext()" aria-label="Next page">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+    </span>
+  </footer>
+</app-widget-card>

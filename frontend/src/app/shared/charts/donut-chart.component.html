@@ -1,0 +1,83 @@
+@if (tableView()) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <caption>{{ ariaLabel() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Share</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.key) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ valueFormat()(row.value) }}</td>
+            <td>{{ percentText(row.percent) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="donut-layout">
+    <div class="donut-figure">
+      <svg [attr.width]="size" [attr.height]="size" [attr.viewBox]="'0 0 ' + size + ' ' + size" role="img" [attr.aria-label]="ariaLabel()">
+        <circle class="track" [attr.cx]="center" [attr.cy]="center" [attr.r]="ringRadius" [attr.stroke-width]="ringWidth" />
+        @for (arc of arcs(); track arc.key) {
+          @if (arc.full) {
+            <circle
+              class="segment mark"
+              [attr.cx]="center"
+              [attr.cy]="center"
+              [attr.r]="ringRadius"
+              [attr.stroke-width]="ringWidth"
+              [style.stroke]="arc.color"
+              fill="none"
+              tabindex="0"
+              [attr.aria-label]="arc.name + ': ' + valueFormat()(arc.value) + ', ' + percentText(arc.percent)"
+              (pointerenter)="set(arc.key)"
+              (pointerleave)="set(null)"
+              (focus)="set(arc.key)"
+              (blur)="set(null)"
+            />
+          } @else {
+            @if (arc.shape; as shape) {
+            <path
+              class="segment mark"
+              [class.is-dim]="hoverKey() !== null && hoverKey() !== arc.key"
+              [attr.d]="shape.path"
+              [style.fill]="arc.color"
+              [style.transform]="lift(arc)"
+              tabindex="0"
+              [attr.aria-label]="arc.name + ': ' + valueFormat()(arc.value) + ', ' + percentText(arc.percent)"
+              (pointerenter)="set(arc.key)"
+              (pointerleave)="set(null)"
+              (focus)="set(arc.key)"
+              (blur)="set(null)"
+            />
+            }
+          }
+        }
+        <text class="center-value" [attr.x]="center" [attr.y]="center + 2" text-anchor="middle">{{ active() ? percentText(active()!.percent) : centerValue() }}</text>
+        <text class="center-label" [attr.x]="center" [attr.y]="center + 20" text-anchor="middle">{{ active() ? active()!.name : centerLabel() }}</text>
+      </svg>
+    </div>
+
+    <ul class="donut-legend" aria-label="Legend">
+      @for (row of rows(); track row.key) {
+        <li
+          [class.is-active]="hoverKey() === row.key"
+          (pointerenter)="set(row.key)"
+          (pointerleave)="set(null)"
+        >
+          <span class="key-swatch" [style.background]="row.color" aria-hidden="true"></span>
+          <span class="name">{{ row.name }}</span>
+          <span class="amount">{{ valueFormat()(row.value) }}</span>
+          <span class="percent">{{ percentText(row.percent) }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+}

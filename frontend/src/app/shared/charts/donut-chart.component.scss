@@ -1,0 +1,106 @@
+@use 'chart-base';
+
+@include chart-base.chart-base;
+
+.donut-layout {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.donut-figure {
+  flex: none;
+}
+
+svg {
+  width: auto;
+}
+
+.track {
+  fill: none;
+  stroke: #f1f5f9;
+}
+
+.segment {
+  stroke: none;
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  animation: segment-in 0.5s ease both;
+
+  &.is-dim {
+    opacity: 0.45;
+  }
+
+  &:focus-visible {
+    stroke: var(--viz-ink);
+    stroke-width: 2px;
+  }
+}
+
+circle.segment {
+  stroke-width: 22px;
+}
+
+.center-value {
+  fill: var(--viz-ink);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.center-label {
+  fill: var(--viz-ink-2);
+  font-size: 11px;
+}
+
+.donut-legend {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+
+  li {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 10px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    color: var(--viz-ink);
+    transition: background-color 0.12s ease;
+
+    &.is-active {
+      background: #f8fafc;
+    }
+  }
+
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .percent {
+    min-width: 46px;
+    text-align: right;
+    color: var(--viz-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes segment-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
