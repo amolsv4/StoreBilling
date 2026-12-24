@@ -41,7 +41,9 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     @Transactional
     public PaymentResponse create(Long saleId, CreatePaymentRequest request) {
-        Sale sale = saleRepository.findById(saleId)
+        // Use the same row lock as SaleService.complete(): payment posting and completion must
+        // serialize so a tender cannot race with the final payment-total check.
+        Sale sale = saleRepository.findByIdForUpdate(saleId)
                 .orElseThrow(() -> ResourceNotFoundException.forEntity("Sale", saleId));
         if (sale.getStatus() == SaleStatus.COMPLETED) {
             throw new BusinessException("Cannot record a payment against a completed sale.");

@@ -122,6 +122,7 @@ class SaleServiceTest {
         product.setUom(UnitOfMeasure.PCS);
 
         lenient().when(saleRepository.findById(500L)).thenReturn(Optional.of(sale));
+        lenient().when(saleRepository.findByIdForUpdate(500L)).thenReturn(Optional.of(sale));
         lenient().when(saleRepository.save(any(Sale.class))).thenAnswer(inv -> inv.getArgument(0));
         lenient().when(saleLineRepository.save(any(SaleLine.class))).thenAnswer(inv -> inv.getArgument(0));
         lenient().when(saleLineRepository.findAllBySaleId(500L)).thenReturn(List.of());
