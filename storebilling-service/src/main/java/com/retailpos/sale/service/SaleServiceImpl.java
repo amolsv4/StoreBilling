@@ -310,7 +310,11 @@ public class SaleServiceImpl implements SaleService {
     @Override
     @Transactional
     public CompleteSaleResponse complete(Long saleId) {
-        Sale sale = getEntity(saleId);
+        // Lock the sale row before reading payments or changing its financial state. This makes
+        // completion single-writer and serializes it with payment creation (which takes the
+        // same lock), preventing duplicate invoice/stock posting under concurrent requests.
+        Sale sale = saleRepository.findByIdForUpdate(saleId)
+                .orElseThrow(() -> ResourceNotFoundException.forEntity("Sale", saleId));
         List<SaleLine> lines = saleLineRepository.findAllBySaleId(saleId);
         BigDecimal amountPaid = paymentService.sumCompletedAmount(saleId);
 
